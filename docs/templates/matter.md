@@ -6,7 +6,7 @@ forum: ""
 cause_number: ""
 track: ""
 status: POTENTIAL-NOT-FILED   # FILED-ACTIVE | POST-JUDGMENT | ON-APPEAL | CLOSED | POTENTIAL-NOT-FILED | PARKED
-program: ""                   # e.g. TSL umbrella
+program: ""                   # optional program key from the restricted register
 parties: []                   # personnel-registry IDs with roles
 counsel: []
 deadlines: []

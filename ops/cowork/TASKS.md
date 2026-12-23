@@ -51,31 +51,10 @@ Use the [backup verification checklist](../github-consolidation/BACKUP-VERIFICAT
 The organization-specific backup is handled in restricted operations. Continue only after every
 repository affected by the next step has a verified recovery point.
 
-## Task 2: delete the 16 attacker branches (needs Task 1 done)
-```
-Each branch below was created by the attacker on 2026-05-18 and holds only one attacker commit (a file named
-.github/workflows/megalodon.yml). For each one: check with
-  gh api repos/Connected-Energy-AI/<repo>/compare/HEAD...<branch> -q '[.ahead_by, (.files|map(.filename)|join(","))]|@tsv'
-that it is 1 commit ahead and only changes .github/workflows/megalodon.yml. Show me the table, wait for my OK, then delete with
-  gh api -X DELETE repos/Connected-Energy-AI/<repo>/git/refs/heads/<branch>
-Skip and report any branch that doesn't match.
-AI-Generated-Agents mega-lwn5lhb2
-CURSOR-CLOUD-AGENTS mega-cxez4uf8
-Litigation-Force-Interactive-Presentation mega-r6sbyfbc
-Powermed-Marketing mega-qyudzn72
-agent-skills-suite-v2 mega-trg9ox63
-connected-agents-ai mega-q6h4boa8
-empathic-voice-interface-starter mega-cvrhc6uv
-energy-navigator-ai mega-2zfzref6
-file-management-toolkit mega-j9nzr3uv
-onewish-os mega-twkni8py
-powerconnectionai mega-umfkc86n
-powermedmarkeetingai-v0-modern-website-design mega-ujq4ci3y
-smithwick-ai-demo mega-a1pn71u4
-tesla-energy-battlecards mega-a8fmnvl9
-twinkle-tale-lab-v2 mega-a531t8ge
-voiceagent.ai mega-ydpt7e9d
-```
+## Task 2: review incident branches
+
+Use the branch inventory from the restricted incident workspace. Verify recovery points and review the scope with the owner before
+any branch changes. Keep organization-specific targets, incident evidence, and the disposition log in restricted operations.
 
 ## Task 3: find how the attacker got in (read-only)
 ```
@@ -98,19 +77,10 @@ Show me only the flagged ones and ask which to revoke. Revoke only the ones I na
 Then do the same for https://github.com/settings/apps/authorizations and https://github.com/settings/installations.
 ```
 
-## Task 5: clean the 10 infected working branches
-```
-These branches contain a workflow with the attacker's code (a line with "base64 -d | bash" or "216.126.225.129").
-For each: show me the infected file and the commit that changed it, then propose the fix (delete the file if the attacker
-added it, or restore the version from before 2026-05-18 if the attacker overwrote it). Wait for my OK, then commit
-"fix(security): remove credential-stealing workflow from 2026-05-18" to that branch only. Keep all my other work.
-LitigationForce.AI: claude/social-agent-orchestration-01M3dnJtXVuFhheEExQDnViE, codex/openai-capability-registry,
-  dependabot/github_actions/actions/checkout-6, feat/wave-1b-dual-lane-finalize (.github/workflows/release.yml)
-CURSOR-CLOUD-AGENTS: copilot/build-chairman-agent-orchestration-system, copilot/build-devdocs-scraper-system-again,
-  cursor/setup-dev-environment-ec17, feat/ercot-bill-ingestion (.github/workflows/linear-buildout-scheduled.yml)
-agent-skills-suite-v2: cursor/nldts-notion-provisioning-cda6 (.github/workflows/ci.yml)
-Also LitigationForce.AI main: .github/workflows/release.yml. Ask me: delete it, or restore the pre-attack version.
-```
+## Task 5: validate workflow cleanup
+
+Review the authorized incident findings in restricted operations. Confirm the affected branch, the proposed workflow changes,
+and the recovery point before proceeding. Report the outcome in the restricted incident log.
 
 ## Task 6: scan the rest (read-only)
 ```
@@ -147,7 +117,7 @@ cd ~/Code/repo-template/ops
 
 ## Task 10: refactor code and templates (on branches, I merge)
 ```
-Use the Product Rebuild Blueprint (https://claude.ai/code/artifact/6d23ff76-d353-43d1-9b3a-d9a64000eee5) and
+Use the approved project rebuild blueprint and
 docs/GITHUB-BLUEPRINT.md. For the milestone I name, create a branch, make the change, run make lint and make test,
 and open a PR with the confirmation list in its description. One milestone per PR.
 ```

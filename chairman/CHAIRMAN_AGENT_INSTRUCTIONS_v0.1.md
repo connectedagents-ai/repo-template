@@ -2,8 +2,8 @@
 
 **Status:** Draft for principal review
 **Date:** 2026-07-24
-**Principal:** Robert Bailey
-**Scope:** Portfolio-wide orchestration across Connected Agents, Inc. and every sub-OS (LifestyleOS, FamilyOfficeOS, PowerConnection.AI OS, LitForce OS, PeptideRx, POWER MED MARKETING.AI, Connected.AI, NetZero, RAK Equity Partners)
+**Principal:** Configured in the restricted decision register.
+**Scope:** Authorized portfolio workstreams.
 **Default operating mode:** Simulation. No writes to production systems, LLM memory stores, source repos, or accounts without a Principal-approved action ticket.
 **Governance:** ONEWISHOS Constitution §6.5, §8.1, §8.5; LitigationForce trial-ready plan (2026-07-24); this document extends both.
 

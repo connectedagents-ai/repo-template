@@ -76,7 +76,7 @@ Give each login one **label** and use that label everywhere: `--account` in the 
 | Grok bots (in Linear, Notion, Slack) | `grok-bot` | everything the bot wrote and what it was told (§4.3) | Linear and Notion search, below |
 | xAI API / console | `xai-api` | collections, files, key names | console.x.ai |
 | Perplexity (web + Mac app + Comet) | `perplexity-personal`, `perplexity-desktop` (if a separate login) | threads, Spaces + instructions, Pages, Labs/Computer assets, tasks, Mac app connectors | ai-library §Perplexity · Mac app → Settings → Connectors (screenshot the list) |
-| Microsoft Copilot | `outlook-personal`, `netzerolending`, `onewishlabs` | chats, Pages/Notebooks, saved prompts, Copilot Studio agents | ai-library §Copilot |
+| Microsoft Copilot | `<account-label>` | chats, Pages/Notebooks, saved prompts, Copilot Studio agents | ai-library §Copilot |
 | GitHub Copilot | org seat in `connectedagents-ai` | instructions, coding-agent PRs | [`GITHUB-SETUP.md`](GITHUB-SETUP.md) §4 |
 | Cursor | `cursor-a`, `cursor-b` (the two logins) | rules (`.cursor/rules`, user rules in Settings), `~/.cursor/mcp.json`, `~/.cursor/skills`, background-agent PRs, chat history | `audit_claude_files.sh` · chats: Cursor → each chat → Export, or the `state.vscdb` files under `~/Library/Application Support/Cursor/User/` (copy, never edit) |
 | Google (Gemini, NotebookLM, AI Studio, Antigravity, Drive) | `powerconnection` + one label per other Google login | Takeout, Gems, notebooks, AI Studio folder, `~/.gemini/` | ai-library §Google |
@@ -158,7 +158,7 @@ apply → govern). Naming rules: [`NAMING-CONVENTIONS.md`](NAMING-CONVENTIONS.md
 folder, Notion teamspaces). Draft to ratify in `global-ontology.yaml` → `taxonomy`; nothing is moved before that:
 ```
 00-inbox/                              everything new lands here; emptied weekly
-10-companies/<entity>/                 PowerConnection · OneWish-Labs · NetZero-Lending · LitigationForce · Connected-Energy
+10-companies/<entity>/                 one folder per authorized entity
     admin/ finance/ legal/ sales/ marketing/ product/ operations/ people/
 20-projects/<project>/                 cross-company work with an end date
 30-knowledge/  reference/ research/ ontology/

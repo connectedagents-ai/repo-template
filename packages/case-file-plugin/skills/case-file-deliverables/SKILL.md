@@ -5,8 +5,8 @@ description: Build working legal materials from an organized case file (the outp
 
 # Case-file deliverables
 
-Inputs: `/Volumes/Extreme SSD/cases/<matter>/run-*/index.csv` and `collection/`, plus `entities.txt`. Write every
-output to `/Volumes/Extreme SSD/cases/<matter>/work-product/` as Markdown or DOCX (and CSV for tables), named
+Use the index, collection, and entity list from the approved encrypted matter workspace. Write outputs to the
+restricted matter work-product folder as Markdown or DOCX (and CSV for tables), named
 `<YYYY-MM-DD>_<deliverable>.md`. Mark every output "Prepared at the direction of counsel - draft for attorney review".
 
 ## Rules (non-negotiable)
@@ -15,7 +15,8 @@ output to `/Volumes/Extreme SSD/cases/<matter>/work-product/` as Markdown or DOC
   date, amount, quote, party or event. A gap becomes an open question for the owner.
 - Quotes are copied exactly from transcripts or documents, with the file path.
 - Legal conclusions (claim strength, damages theory, settlement value) are drafts for the attorney, labeled as such.
-- Nothing leaves the SSD: no uploads, shared links or emails unless the owner asks in a separate, explicit step.
+- Keep drafts, source paths, and receipts in the restricted matter workspace. Transfer from approved encrypted local
+  staging to the designated matter store only with authorization. Shared intake receives a sanitized status only.
 
 ## Deliverables (build what the owner asks for, one per file)
 1. **Chronology** (CSV + Markdown): date · event · who · source file · VERIFIED/INFERRED. Newest research first in
@@ -31,4 +32,5 @@ output to `/Volumes/Extreme SSD/cases/<matter>/work-product/` as Markdown or DOC
 7. **Litigation-finance brief and deck outline**: parties, claims, damages range, key evidence, risks, budget and
    timeline - for counsel to review before any funder sees it, and shared only under an NDA.
 
-Finish with the confirmation list and the open questions for the owner and counsel.
+Record confirmations in the restricted matter ledger. Label unresolved items `research incomplete` for the owner.
+The owner decides whether to escalate an item to counsel.

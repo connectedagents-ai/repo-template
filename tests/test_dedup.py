@@ -68,6 +68,16 @@ class DedupPipelineTest(PlanMixin, TempDirTest):
         with open(run / "inventory-s.csv", newline="") as f:
             self.assertEqual(list(csv.DictReader(f)), [])
 
+    def test_private_legal_pattern_adds_to_public_default(self):
+        root, run = self.tmp / "sources", self.tmp / "run"
+        root.mkdir()
+        (root / "synthetic-marker.txt").write_text("fixture")
+        (root / "court-record.txt").write_text("fixture")
+        self.run_py(SCAN, "--surface", "test", "--root", root, "--out", run,
+                    env={"DEDUP_LEGAL_PATTERN": "synthetic-marker"})
+        with open(run / "inventory-test.csv", newline="") as f:
+            self.assertEqual({row["legal"] for row in csv.DictReader(f)}, {"1"})
+
     def test_inventory_excludes_current_and_previous_reports(self):
         root = self.tmp / "ssd"
         output = root / "dedup-report.current"

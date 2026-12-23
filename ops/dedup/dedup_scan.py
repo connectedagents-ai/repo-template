@@ -20,8 +20,10 @@ SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".next", "d
              ".Trash", ".Trashes", ".DocumentRevisions-V100", ".Spotlight-V100", ".fseventsd", ".TemporaryItems",
              "dedup-runs", "Dedup-Archive"}
 SKIP_SUFFIXES = (".app", ".photoslibrary", ".musiclibrary", ".tvlibrary", ".bundle", ".framework", ".xcarchive")
-DEFAULT_LEGAL = (r"tesla|connected[ _-]?solar|netzero|net[ _-]?zero|dorellyn|mullins|abad|vikta|blair|litigat|lawsuit|"
-                 r"court|legal|privileged|deposition|subpoena|discovery[ _-]?production|evidence|golden[ _-]?packet")
+DEFAULT_LEGAL = (r"litigat|lawsuit|court|legal|privileged|deposition|subpoena|"
+                 r"discovery[ _-]?production|evidence|work[ _-]?product|attorney[ _-]?client")
+if site_legal_pattern := os.environ.get("DEDUP_LEGAL_PATTERN"):
+    DEFAULT_LEGAL = f"(?:{DEFAULT_LEGAL})|(?:{site_legal_pattern})"
 
 
 def extension(name):

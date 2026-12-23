@@ -77,7 +77,7 @@ gh auth login --hostname github.com --git-protocol ssh --web
 gh auth setup-git
 
 # Git identity for all code under ~/Code
-git config --global user.name  "Robert Bailey"
+git config --global user.name  "Your Name"
 git config --global user.email "<your GitHub noreply or work email>"
 git config --global init.defaultBranch main
 git config --global pull.rebase true

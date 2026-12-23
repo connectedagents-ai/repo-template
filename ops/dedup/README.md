@@ -13,7 +13,7 @@ OUT="/Volumes/<ExternalSSD>/dedup-runs" bash ops/dedup/run_dedup.sh
 - `near-duplicates.csv` lists similar names that need manual version review.
 - `cloud-probable.csv` lists name-and-size matches for cloud placeholders. Verify them before relying on them.
 
-The scanner inventories metadata and hashes local files with matching sizes. Optional cloud inventory uses existing provider checksums through rclone. Cloud-only placeholders are left unopened. See `connect_cloud.sh` to connect supported accounts. Legal-looking paths are flagged for review. Photos libraries are outside the scan.
+The scanner inventories metadata and hashes local files with matching sizes. Optional cloud inventory uses existing provider checksums through rclone. Cloud-only placeholders are left unopened. See `connect_cloud.sh` to connect supported accounts. Legal-looking paths are flagged for review. Photos libraries are outside the scan. Set `DEDUP_LEGAL_PATTERN` from restricted local configuration to add private classification terms. Keep those terms and the reports out of Git.
 
 File changes and restores are handled in restricted operations.
 

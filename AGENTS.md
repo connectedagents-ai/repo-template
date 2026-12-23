@@ -17,15 +17,10 @@ Grok CLI, Devin and Warp all read this file, directly or through a one-line poin
 - Before creating a file, look for an existing one that already does the job. **Never** create copies such as `-v2`, `-final`, `-new`, `copy`,
   or date-stamped duplicates. Use git history and branches instead.
 - Experiments go on a branch or in `connectedagents-ai/agent-lab`, not in a new repo.
-- **The one master folder:** Google Drive > My Drive > `1Bailey Financials 2018-2026 YTD - Tax, IRS, Assets and Liabilities Only`
-  (https://drive.google.com/drive/folders/121X1o4QU7r5YPs8uB58d878XAfqNGtSj). Every deliverable is saved into its existing
-  subfolders. Legal matters live in the owner-requested **LEGAL MATTERS** folder
-  (https://drive.google.com/drive/folders/1Pv-i27zSgoAMYC1JvHaVkos98jpYqL53), structured per `docs/LEGAL_MATTERS_ONTOLOGY.md`.
-  Never create another master or root folder.
-- **File intake (until the owner says otherwise):** every new, loose or unsorted file goes to Google Drive >
-  My Drive > `00_MASTER_INTAKE` (https://drive.google.com/drive/folders/1gSKjscg0lJGdOVuhPbCXrRC-EUQiJQhd),
-  never the Mac Desktop or Downloads. Files leave intake only through the shared regex rules into the Global
-  Ontology domains, in logged batches the owner approves. Secrets never go to intake; they go to 1Password.
+- Use the configured project stores. Keep storage identifiers, account details, and access settings in restricted configuration.
+- Put ordinary operational intake in the designated private inbox. Put case records and privileged or potentially privileged
+  work product in the designated restricted matter workspace under `LEGAL MATTERS/<matter>/`. Use the approved encrypted
+  local workspace for processing when configured. See [work product and confirmations](docs/WORK_PRODUCT_AND_CONFIRMATIONS.md).
 
 ## 2. Workflow
 - Branch per task: `<type>/<short-slug>` (`feat/`, `fix/`, `chore/`, `docs/`). Agents may use their tool prefix (`claude/`, `codex/`, `cursor/`, `devin/`).
@@ -56,19 +51,14 @@ Grok CLI, Devin and Warp all read this file, directly or through a one-line poin
 - Ask before anything destructive or outward-facing: deleting data, transferring or archiving repos, force-pushing, sending messages, spending money.
 - Don't widen scope. If you notice something unrelated, mention it in the PR instead of fixing it silently.
 - Report results honestly: what ran, what passed, what didn't, what you skipped.
-- Owner operating rules for all agents and LLMs: https://docs.google.com/document/d/1OoyYTeCVJB2V3QQW0CuP-9Kxf1w3qnY48MsIpQBR3eM/edit
-  Every output goes to Drive `00_MASTER_INTAKE/_AGENT_OUTPUTS/<tool>/` with a handoff header, and every new or
-  superseded artifact gets a row in the project registry
-  (https://docs.google.com/spreadsheets/d/1WI8seKlAwl3DWGoMC83eWvdm15YYlwfMIdjg6vFx-pQ/edit). Update in place; never duplicate.
-- Segment and capture every work product and confirmation per `docs/WORK_PRODUCT_AND_CONFIRMATIONS.md` (Ledger tab of the master plan sheet).
-- Follow `docs/OPERATING_PLAN.md` (durable stores, session start/end steps). The cloud container is never the only copy.
-- **LitigationForce material is reference only** (owner, 2026-10-22). Use it only to guide the ontology, folder structure,
-  regex and file review. Nothing else: never as case facts, never in filings or productions, never to build or run the platform.
+- Route ordinary outputs and status receipts through the configured project register. For matter-linked work, the
+  restricted matter workspace and ledger take precedence over shared intake and general-purpose memory.
+- Use sanitized summaries for shared handoffs. Omit matter identifiers, working links, case facts, and privileged content.
+- Follow `docs/OPERATING_PLAN.md` for durable stores and session handoffs.
 - **No "questions for counsel"** (owner, 2026-10-22). An unresolved item means the research isn't finished. Label it
   "research incomplete: <what is missing>", keep researching, then give the owner the facts and options so he can decide.
   An item goes to a lawyer only after the owner says he doesn't have an answer.
-- Never re-ask the owner a settled fact. Before any question, search the owner's established-facts register
-  (Drive "00 ESTABLISHED FACTS"), prior handoffs and the project's source-of-truth files; ask only what none of
+- Never re-ask the owner a settled fact. Before any question, search the authorized established-facts register, prior handoffs and the project's source-of-truth files; ask only what none of
   them answers, and record every new answer in the register the same day.
 - For every step the owner does themselves, give the exact page as a full, visible URL (not only link text) and a
   copy-paste command or script. The owner is a beginner: no step should need them to find a setting or write code.
