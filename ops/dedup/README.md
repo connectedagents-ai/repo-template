@@ -16,3 +16,6 @@ OUT="/Volumes/<ExternalSSD>/dedup-runs" bash ops/dedup/run_dedup.sh
 The scanner inventories metadata and hashes local files with matching sizes. Optional cloud inventory uses existing provider checksums through rclone. Cloud-only placeholders are left unopened. See `connect_cloud.sh` to connect supported accounts. Legal-looking paths are flagged for review. Photos libraries are outside the scan.
 
 File changes and restores are handled in restricted operations.
+
+For a single document folder, use `dedup_scan.py --root <folder> --ext pdf --ext xlsx --skip-repos`.
+Repeat `--ext` for other formats. Use `locate_by_hash.py --hashes <list.csv> --root <folder> --out <dir>` to report current paths for known fingerprints.

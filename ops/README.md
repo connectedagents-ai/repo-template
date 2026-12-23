@@ -1,6 +1,7 @@
 # Consolidation runbook
 
 Everything here is **dry-run by default**, copies or archives instead of deleting, and logs what it did. Run the steps in order.
+The phase-by-phase build order that ties these steps together is `../docs/UNIFIED-AI-WORKSPACE.md`.
 **Run every command from the `ops/` folder:** `cd ~/Code/connectedagents-ai/repo-template/ops` (paths below are relative to it).
 **Easiest way in:** `bash start.sh` opens a numbered menu of every safe (read-only or preview) step below, and saves the reports to `~/ops-reports/`.
 (After consolidation, move `ops/` into `agent-central-config` and delete it from the template.)
@@ -20,6 +21,8 @@ Everything here is **dry-run by default**, copies or archives instead of deletin
 | 3f | Find financial records (banking, tax, investments, accounts, LP interests, agreements) since a year, for discovery | `python3 financial-discovery/find_financial_records.py --since 2022 <folders>` → `--apply` (copies to the SSD; originals untouched) |
 | 3g | Organize a lawsuit's records and build court, deposition, jury and litigation-finance materials | install `../packages/case-file-plugin` (README there), then ask Claude to "organize the case file for <matter>" |
 | 3e | Microsoft tenants: finish the netzerolending.io move (mail done 2026-05-21, files not yet), personal OneDrive, retire the old tenant | `microsoft/TENANT-MIGRATION.md` |
+| 3f | **Skills:** inventory every SKILL.md across tools, merge duplicates, link one canonical set into Claude, Codex, Cursor and Antigravity | `python3 skills/skills_hub.py inventory` → `link --hub <config>/skills` → `--apply` |
+| 3g | **Agent home + shared memory:** one private repo with every agent's folder and one memory pack, generated READMEs, synced into every tool | `python3 agents/agent_fs.py init --root <private repo>` → `memory import` → `bash agents/refresh.sh --root <repo> --apply` · `../docs/AGENT-FILESYSTEM.md` |
 | 3d | Wire **Codex + Grok CLI** (and every AI tool) to one core MCP set, one install per CLI, and audit agent access (bot vaults, AI OAuth apps) | `mcp/README.md` · `mcp/park_mcp_servers.py` |
 | 4 | Reset global agent config | copy `mac-cleanup/templates/CLAUDE.md` + `settings.json` into `~/.claude/`. Configure the other CLIs and IDEs per `../docs/GITHUB-SETUP.md` §7 |
 | 4b | Review Connected-Energy-AI before anything moves: unmerged PRs/branches, destination per repo | `bash github-consolidation/review_open_work.sh Connected-Energy-AI` · [Backup verification](github-consolidation/BACKUP-VERIFICATION.md) |

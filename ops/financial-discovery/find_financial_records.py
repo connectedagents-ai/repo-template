@@ -162,20 +162,36 @@ def mark_duplicates(rows):
                 r["duplicate_of"] = keep["path"]
 
 
-def walk(roots):
-    for root in roots:
-        root = Path(root).expanduser()
+def scan_output(path, active_output):
+    return path.resolve() == active_output or ((path / "index.csv").is_file() and (path / "summary.md").is_file())
+
+
+def walk(roots, active_output):
+    for root_path in roots:
+        root = Path(root_path).expanduser()
+        resolved_root = root.resolve()
+        if (resolved_root.is_relative_to(active_output)
+                or any(scan_output(parent, active_output) for parent in resolved_root.parents)):
+            continue
         if root.is_file():
             yield root.parent, root
             continue
-        for p in root.rglob("*"):
-            rel = p.relative_to(root).parts
-            if rel[0] == "Library" and (len(rel) < 2 or rel[1] not in CLOUD_IN_LIBRARY):
+        if scan_output(root, active_output):
+            continue
+        for folder, dirs, files in os.walk(root):
+            parent = Path(folder)
+            dirs[:] = [
+                name for name in dirs
+                if name not in SKIP_DIRS and not name.startswith(".")
+                and (parent != root / "Library" or name in CLOUD_IN_LIBRARY)
+                and not scan_output(parent / name, active_output)
+            ]
+            if parent == root / "Library":
                 continue
-            if any(part in SKIP_DIRS or part.startswith(".") for part in rel):
-                continue
-            if p.is_file() and not p.is_symlink():
-                yield root, p
+            for name in files:
+                path = parent / name
+                if not name.startswith(".") and path.is_file() and not path.is_symlink():
+                    yield root, path
 
 
 def main():
@@ -194,16 +210,18 @@ def main():
     a = ap.parse_args()
 
     out = a.out or Path("/Volumes/Extreme SSD/financial-discovery") / datetime.now().strftime("%Y%m%d-%H%M%S")
-    if not str(out).startswith("/Volumes/") and not a.allow_internal:
-        sys.exit(f"--out must be on an external drive (/Volumes/...), got {out}. Plug in the SSD.")
-    if not a.out and not Path("/Volumes/Extreme SSD").is_dir():
-        sys.exit("The Extreme SSD is not mounted. Plug it in, or pass --out /Volumes/<drive>/financial-discovery.")
+    out = out.expanduser().resolve()
+    if not a.allow_internal:
+        volumes = Path("/Volumes").resolve()
+        mount = next((parent for parent in out.parents if parent.parent == volumes), None)
+        if mount is None or not os.path.ismount(mount):
+            sys.exit(f"--out must be on a mounted external drive (/Volumes/...), got {out}. Plug in the SSD.")
     out.mkdir(parents=True, exist_ok=True)
     rules, priv = load_terms(a.terms, load_categories(a.categories)), re.compile(PRIVILEGE, re.I)
     ents = load_entities(a.entities)
 
     rows, scanned = [], 0
-    for root, p in walk(a.roots):
+    for root, p in walk(a.roots, out):
         scanned += 1
         cloud = "/Library/CloudStorage/" in str(p) or "/Library/Mobile Documents/" in str(p)
         text = "" if cloud and not a.read_cloud else file_text(p)

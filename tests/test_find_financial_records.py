@@ -82,6 +82,23 @@ class FindFinancialRecordsTest(TempDirTest):
         self.assertTrue((self.out / "collection/Acme Holdings LLC/banking/2024/2024_banking_acme.txt").is_file())
         self.assertTrue((self.out / "collection/_no-entity/banking/2023/2023_banking_statement.txt").is_file())
 
+    def test_resolved_output_must_be_on_a_mounted_volume(self):
+        indirect = "/Volumes/../" + str(self.out).lstrip("/")
+        result = self.run_py(SCRIPT, "--out", indirect, self.src, check=False)
+        self.assertIn("mounted external drive", result.stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_scan_skips_active_and_previous_report_directories(self):
+        self.out = self.src / "run-current"
+        previous = self.src / "run-previous"
+        for report in (previous, self.out):
+            report.mkdir()
+            (report / "bank statement 2024.txt").write_text("prior copy in output")
+        (previous / "index.csv").touch()
+        (previous / "summary.md").touch()
+        self.run_script()
+        self.assertNotIn("bank statement 2024.txt", self.rows())
+
     def test_obsolete_move_flag_cannot_modify_originals(self):
         original = self.src / "2024 tax return.pdf"
         original.write_bytes(b"unique tax document")
