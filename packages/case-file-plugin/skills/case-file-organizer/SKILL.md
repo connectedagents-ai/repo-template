@@ -1,12 +1,12 @@
 ---
 name: case-file-organizer
-description: Find every document related to a lawsuit across the Mac, the Extreme SSD, Google Drive (including shared drives) and iCloud, tag each one with the people and companies it mentions, move exact duplicates aside, and copy the rest into a numbered case-file folder on the SSD. Use when the owner asks to gather, sort, clean up or organize files for a case, a motion, discovery, a deposition, trial or litigation finance.
+description: Find every document related to a lawsuit across the Mac, the Extreme SSD, Google Drive (including shared drives) and iCloud, tag each one with the people and companies it mentions, report exact duplicates, and copy the rest into a numbered case-file folder on the SSD. Use when the owner asks to gather, sort, clean up or organize files for a case, a motion, discovery, a deposition, trial or litigation finance.
 ---
 
 # Case-file organizer
 
 Everything here follows the repo's AGENTS.md §4, §6 and §7. Case material never goes into a git repo or a public
-link. It stays on "/Volumes/Extreme SSD/cases/<matter>/". If the SSD is not mounted, stop and say so.
+link. Use the approved encrypted volume for local processing and the designated restricted matter workspace for durable records. Stop processing if the approved local volume is unavailable.
 
 ## Inputs (local files on the SSD, never in the repo)
 - `/Volumes/Extreme SSD/cases/<matter>/entities.txt`: one `Name: regex` per line for every party, person, company,

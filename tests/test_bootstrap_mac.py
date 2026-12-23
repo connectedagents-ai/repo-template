@@ -45,5 +45,6 @@ class BootstrapMacTest(TempDirTest):
         backups = list((self.home / ".claude").glob("CLAUDE.md.bak-*"))
         self.assertEqual([b.read_text() for b in backups], ["old rules\n"])
         codex = (self.home / ".codex/AGENTS.md").read_text()
-        self.assertIn("## 6. Agent-run jobs", codex)
-        self.assertIn("## 7. Standing authority", codex)
+        self.assertIn("Repository instructions", codex)
+        self.assertNotIn("LEGAL MATTERS", codex)
+        self.assertEqual(codex, (self.home / ".gemini/GEMINI.md").read_text())

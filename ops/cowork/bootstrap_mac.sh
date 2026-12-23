@@ -56,9 +56,7 @@ install_rules() {  # source file, destination
   cp "$1" "$2" && say "INSTALLED $2"
 }
 
-RULES="$(mktemp)"; trap 'rm -f "$RULES"' EXIT
-{ echo "# Owner rules for every agent on this Mac (from $REPO/AGENTS.md; re-run bootstrap_mac.sh --apply to refresh)"
-  echo; sed -n '/^## 5\. /,$p' "$REPO/AGENTS.md"; } > "$RULES"
+RULES="$REPO/ops/mac-cleanup/templates/GLOBAL_AGENT_RULES.md"
 
 if [ "$APPLY" = 1 ]; then
   say ""; say "Applying…"

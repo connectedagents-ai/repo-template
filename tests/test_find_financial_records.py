@@ -52,7 +52,7 @@ class FindFinancialRecordsTest(TempDirTest):
         self.assertEqual(len(list((col / "_privilege-review").iterdir())), 1)
         self.assertEqual(len(list((col / "banking/2023").iterdir())), 1)
         self.assertTrue((self.src / "bank/statement.txt").is_file())
-        self.assertEqual(len((self.out / "COPIED.tsv").read_text().splitlines()), 4)
+        self.assertEqual(len((self.out / "COPIED.tsv").read_text().splitlines()), 3)
 
     def test_agreements_by_folder_name_even_under_a_library_folder(self):
         self.run_script()
@@ -61,6 +61,35 @@ class FindFinancialRecordsTest(TempDirTest):
         self.assertEqual(row["text_read"], "name-only")
         self.assertEqual(row["years"], "2024")
         self.assertNotIn("bank statement 2024.txt", self.rows())
+
+    def test_name_only_cloud_records_have_no_fingerprint_or_copy(self):
+        cloud = self.src / "Library/CloudStorage/sample"
+        cloud.mkdir(parents=True)
+        for number in (1, 2):
+            (cloud / f"bank statement 2024 ({number}).txt").write_text("same text")
+        self.run_script("--apply")
+        for number in (1, 2):
+            row = self.rows()[f"bank statement 2024 ({number}).txt"]
+            self.assertEqual(row["sha256"], "")
+            self.assertEqual(row["duplicate_of"], "")
+        self.assertFalse(list((self.out / "collection").rglob("*statement 2024 (*")))
+
+    def test_privileged_parent_folder_controls_duplicate_destination(self):
+        restricted = self.src / "Privileged"
+        restricted.mkdir()
+        (restricted / "bank statement 2024 copy.txt").write_text("same record")
+        (self.src / "bank statement 2024.txt").write_text("same record")
+        self.run_script("--apply")
+        collection = self.out / "collection"
+        self.assertTrue(list((collection / "_privilege-review").glob("*statement 2024 copy.txt")))
+        self.assertFalse(list((collection / "banking").rglob("*statement 2024.txt")))
+
+    def test_dot_segment_entity_cannot_escape_collection(self):
+        entities = self.tmp / "entities.txt"
+        entities.write_text("..: chase\n")
+        self.run_script("--entities", entities, "--apply")
+        self.assertTrue(list((self.out / "collection" / "unnamed").rglob("*statement.txt")))
+        self.assertFalse((self.out / "banking").exists())
 
     def test_refuses_internal_disk_without_flag(self):
         r = self.run_py(SCRIPT, "--out", self.out, self.src, check=False)

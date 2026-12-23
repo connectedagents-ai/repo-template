@@ -16,7 +16,7 @@ one "category: regex" per line. --categories replaces the built-in financial cat
 litigation_categories.txt for a case file: pleadings, agreements, correspondence, transcripts, damages, deposition and
 trial material, litigation finance); --layout type files the collection by category/year. --entities is a second local file, one "Entity name: regex" per line
 (legal name, DBAs, EIN); each match is tagged with its entities and, with --apply, filed under the first one. Google Drive, shared drives, OneDrive and iCloud: pass ~/Library/CloudStorage and "~/Library/Mobile Documents".
-Files there are matched by file and folder name only, because reading them makes the cloud app download them onto
+These files are matched by name only and excluded from content hashes and copies by default. Reading them can download them onto
 the Mac's internal disk; --read-cloud reads them anyway. Native Google Docs (.gdoc) are always name-only. Reads text from .txt/.csv/.md/.eml/.ofx/.qfx/.qbo/.json, .docx/.xlsx/.pptx, and .pdf
 when pdftotext is installed (brew install poppler); other files are matched by name and folder only.
 """
@@ -118,7 +118,8 @@ def entities_of(path, text, ents):
 
 
 def safe(name):
-    return re.sub(r"[^\w .,&-]+", "", name).strip() or "unnamed"
+    segment = re.sub(r"[^\w .,&-]+", "", name).strip()
+    return segment if segment not in {"", ".", ".."} else "unnamed"
 
 
 def classify(path, text, rules):
@@ -154,9 +155,11 @@ def mark_duplicates(rows):
     """Exact copies point at one kept file: the one without "copy"/a number in its name, then the shortest path."""
     groups = {}
     for r in rows:
-        groups.setdefault(r["sha256"], []).append(r)
+        if r["sha256"]:
+            groups.setdefault(r["sha256"], []).append(r)
     for same in groups.values():
-        keep = min(same, key=lambda r: (bool(COPY_NAME.search(Path(r["path"]).stem)), len(r["path"]), r["path"]))
+        keep = min(same, key=lambda r: (not r["privilege_review"], bool(COPY_NAME.search(Path(r["path"]).stem)),
+                                       len(r["path"]), r["path"]))
         for r in same:
             if r is not keep:
                 r["duplicate_of"] = keep["path"]
@@ -224,18 +227,25 @@ def main():
     for root, p in walk(a.roots, out):
         scanned += 1
         cloud = "/Library/CloudStorage/" in str(p) or "/Library/Mobile Documents/" in str(p)
-        text = "" if cloud and not a.read_cloud else file_text(p)
+        read_contents = p.suffix.lower() != ".gdoc" and (not cloud or a.read_cloud)
+        text = file_text(p) if read_contents else ""
         cats, terms = classify(p, text, rules)
         if not cats:
             continue
-        years, basis = years_of(p, text, a.since)
+        try:
+            years, basis = years_of(p, text, a.since)
+            size = p.stat().st_size
+            digest = sha256(p) if read_contents else ""
+        except OSError as error:
+            print(f"  skipped unreadable match: {p}: {error}", file=sys.stderr)
+            continue
         if max(years) < a.since:
             continue
         rows.append({"path": str(p), "entities": ";".join(entities_of(p, text, ents)),
                      "category": cats[0], "all_categories": ";".join(cats),
                      "years": ";".join(map(str, years)), "year_basis": basis, "matched_terms": "; ".join(terms),
-                     "privilege_review": "yes" if priv.search(f"{p.name}\n{text}") else "",
-                     "text_read": "yes" if text else "name-only", "size": p.stat().st_size, "sha256": sha256(p),
+                     "privilege_review": "yes" if priv.search(f"{p}\n{text}") else "",
+                     "text_read": "yes" if text else "name-only", "size": size, "sha256": digest,
                      "duplicate_of": "", "scan_root": str(root)})
         if scanned % 500 == 0:
             print(f"  …{scanned} files scanned, {len(rows)} matches", file=sys.stderr)
@@ -251,16 +261,21 @@ def main():
     if a.apply:
         with open(out / "COPIED.tsv", "a") as log:
             for r in rows:
-                if r["duplicate_of"]:
+                if r["duplicate_of"] or not r["sha256"]:
                     continue
                 src, year = Path(r["path"]), r["years"].split(";")[-1]
                 owner = "" if a.layout == "type" or not ents else (
                     safe(r["entities"].split(";")[0]) + "/" if r["entities"] else "_no-entity/")
-                folder = "_privilege-review" if r["privilege_review"] else f"{owner}{r['category']}/{year}"
-                dest = out / "collection" / folder / f"{year}_{r['category']}_{src.name}"
+                category = safe(r["category"])
+                folder = "_privilege-review" if r["privilege_review"] else f"{owner}{category}/{year}"
+                collection = out / "collection"
+                dest = collection / folder / f"{year}_{category}_{src.name}"
+                if not dest.parent.resolve().is_relative_to(collection):
+                    print(f"  skipped destination outside collection: {dest.parent}", file=sys.stderr)
+                    continue
                 n = 1
-                while dest.exists():
-                    dest = dest.with_name(f"{year}_{r['category']}_{src.stem}_{n}{src.suffix}")
+                while dest.exists() or dest.is_symlink():
+                    dest = dest.with_name(f"{year}_{category}_{src.stem}_{n}{src.suffix}")
                     n += 1
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dest)

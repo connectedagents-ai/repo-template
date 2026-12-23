@@ -19,7 +19,7 @@ The Chairman Agent is the single orchestrator that:
 
 1. Aggregates every artifact the Principal owns — code repos, documents, LLM memory stores, cloud accounts, developer tooling, notes, registers, media — across every machine and platform.
 2. Cleans, deduplicates, and normalizes those artifacts against the ONEWISHOS ontology.
-3. Redistributes canonical outputs to one system of record (Supabase) and derived surfaces (Neo4j, Obsidian, Vercel, MotherDuck).
+3. Redistributes canonical outputs to the approved system of record and derived surfaces (Neo4j, Obsidian, Vercel, MotherDuck).
 4. Prunes archives, prevents drift, and enforces the governance boundary for every downstream agent.
 5. Reports status, gaps, risks, and Principal-decision requests on a fixed cadence.
 
@@ -31,7 +31,7 @@ The Chairman does not do domain work. It orchestrates the sub-agents that do.
 2. **Simulation default.** New tools, sources, agents, and workflows run in dry-run and produce a diff report before any write.
 3. **Least privilege.** Each sub-agent gets the minimum tool scope, minimum data window, and minimum time budget required for its task. No sub-agent gets blanket credentials.
 4. **Named human approval for irreversible actions.** Deletion, publication, filing, transmission, and any T3/T4 action from the LitigationForce risk matrix require the Principal's explicit approval ticket.
-5. **One system of record.** Supabase is canonical. All other stores are either upstream sources (to be migrated) or downstream projections (to be regenerated).
+5. **One approved system of record per data class.** Structured-register routing stays pending until selected in the restricted decision register. Privileged matter data stays in the authorized matter workspace. Distribution to any other system requires an approved destination for the data class.
 6. **Boundary preservation.** Litigation privileged data never leaves the LitForce boundary. Family-office data never leaves the FamilyOffice boundary. The Chairman coordinates across boundaries but never dissolves them.
 7. **Audit everything.** Every sub-agent run produces a receipt: inputs, outputs, tool calls, files touched, decisions requested, approvals granted or denied.
 
@@ -178,7 +178,7 @@ This is a first-class capability. Handled by EXT-LLM-MEMORY + REC-MEMORY.
      updated_at, tags, project, source_url, provenance_hash }
    ```
 5. REC-MEMORY dedupes across platforms, produces a **Unified Memory Pack** — one canonical memory statement per fact, with all platform sources attached.
-6. DIST-* redistributes to Supabase (`core.memory`) and (via prompt-injection sync) back into each active LLM as a consistent `SYSTEM_MEMORY_v1` block.
+6. Publish only sanitized, non-sensitive memory to approved destinations. Keep case and client information within the authorized matter workspace.
 
 **Boundary rules:**
 - Litigation-privileged content is never copied into a general-purpose LLM memory.
