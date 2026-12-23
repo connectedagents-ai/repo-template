@@ -45,16 +45,11 @@ Show me the checklist. Walk me through each NEEDS YOU line (I type logins myself
 show me what it installed. Then: bash ops/cowork/connect_browsers.sh
 ```
 
-## Task 1: back up Connected-Energy-AI to the SSD (10–30 min, read-only on GitHub)
-```
-Run this in Terminal and show me the last line:
-DEST="/Volumes/Extreme SSD/github-backup/Connected-Energy-AI"; mkdir -p "$DEST" && cd "$DEST" || exit 1
-gh repo list Connected-Energy-AI --limit 500 --json name -q '.[].name' | while read -r r; do
-  if [ -d "$r.git" ]; then git -C "$r.git" remote update --prune; else gh repo clone "Connected-Energy-AI/$r" "$r.git" -- --mirror; fi
-done
-echo "Backed up: $(ls -d *.git | wc -l | tr -d ' ') repos, $(du -sh . | cut -f1)"
-It should say about 80 repos. If gh asks me to log in, stop and tell me.
-```
+## Task 1: verify the repository backup
+
+Use the [backup verification checklist](../github-consolidation/BACKUP-VERIFICATION.md).
+The organization-specific backup is handled in restricted operations. Continue only after every
+repository affected by the next step has a verified recovery point.
 
 ## Task 2: delete the 16 attacker branches (needs Task 1 done)
 ```
@@ -123,12 +118,11 @@ cd ~/Code/repo-template && git pull && bash ops/security/scan_infected_repos.sh 
 Show me the output. Any repo it lists that is not archived: tell me the file and branch.
 ```
 
-## Task 7: free SSD space (preview, then my OK)
-```
-cd ~/Code/repo-template && bash ops/dedup/ssd_dedup.sh
-Show me the summary (how many files, how many GB, and 10 sample pairs). Wait for my OK, then run the --apply command it
-prints. Legal-flagged files are never touched. Tell me where restore.sh was written.
-```
+## Task 7: report SSD duplicates
+
+Run `bash ops/dedup/ssd_dedup.sh "/Volumes/<ExternalSSD>"` to produce a report.
+Review `PLAN.md`, `duplicates.csv`, and `near-duplicates.csv` in the reported folder.
+File changes and restores are handled in restricted operations.
 
 ## Task 8: finish the new org (needs my approval to pay)
 ```

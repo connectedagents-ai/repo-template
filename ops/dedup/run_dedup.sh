@@ -14,7 +14,7 @@
 #
 # Surfaces: mac-local (Desktop, Documents, Downloads, ~/Code), each ~/Library/CloudStorage/* folder (Google Drive,
 # OneDrive, Dropbox, Box), and iCloud Drive (metadata only: cloud-only files are never downloaded or hashed).
-# Nothing moves. Review PLAN.md, then apply with dedup_apply.py (archive target must be an external volume).
+# Reports are written to OUT. Review PLAN.md and the CSVs in the run folder.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RUN="${OUT:-$HOME/dedup-runs}/$(date +%Y%m%d-%H%M%S)"
@@ -57,4 +57,4 @@ for d in "$HOME"/Library/CloudStorage/*; do [ -d "$d" ] && ! cloud_folder_skippe
 python3 "$HERE/dedup_merge.py" --in "$RUN" $PREFER --prefer icloud-drive
 echo
 echo "Photos: the Photos library is not scanned (use Photos → Utilities → Duplicates, built into macOS)."
-echo "Next: review $RUN/PLAN.md, then dry-run: python3 $HERE/dedup_apply.py --plan $RUN/duplicates.csv --archive-root /Volumes/<SSD>/Dedup-Archive"
+echo "Review $RUN/PLAN.md and $RUN/duplicates.csv."

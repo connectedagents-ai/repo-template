@@ -21,13 +21,12 @@ If entities.txt is missing, build it with the owner from their case summary firs
    S="/Volumes/Extreme SSD/cases/<matter>"
    python3 ~/Code/repo-template/ops/financial-discovery/find_financial_records.py \
      --categories ~/Code/repo-template/ops/financial-discovery/litigation_categories.txt --layout type \
-     --entities "$S/entities.txt" --since <first year of events> --out "$S/run-$(date +%Y%m%d)" --move-duplicates \
+     --entities "$S/entities.txt" --since <first year of events> --out "$S/run-$(date +%Y%m%d)" \
      ~/Documents ~/Desktop ~/Downloads ~/Library/CloudStorage "$HOME/Library/Mobile Documents" "/Volumes/Extreme SSD"
    ```
-   Show summary.md, the counts per entity (from index.csv), and the duplicates it would move. Wait for OK.
-3. Apply: the same command plus `--apply`. It copies unique files into `collection/<NN-type>/<year>/`, moves exact
-   duplicates into `_duplicates/` on their own drive (undo: `restore_duplicates.sh`), and puts possible
-   attorney-client files into `collection/_privilege-review/`. Originals are never renamed or deleted.
+   Show summary.md, the counts per entity (from index.csv), and the duplicates listed in the index. Wait for OK.
+3. Apply: the same command plus `--apply`. It copies unique files into `collection/<NN-type>/<year>/`, and puts possible
+   attorney-client files into `collection/_privilege-review/`. Originals stay in place.
 4. Report with the confirmation list: files per folder, files per entity, privilege-review count, name-only
    (cloud) matches the owner may need to make available offline, and the path to index.csv.
 

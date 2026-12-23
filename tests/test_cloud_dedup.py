@@ -1,8 +1,8 @@
 import csv, hashlib, json, os, stat, subprocess
 from tests.helpers import OPS, TempDirTest
 
-SCAN, MERGE, APPLY = (OPS / "dedup" / n for n in ("dedup_scan.py", "dedup_merge.py", "dedup_apply.py"))
-CLOUD_INV, CLOUD_APPLY = OPS / "dedup/cloud_inventory.py", OPS / "dedup/cloud_apply.py"
+SCAN, MERGE = (OPS / "dedup" / n for n in ("dedup_scan.py", "dedup_merge.py"))
+CLOUD_INV = OPS / "dedup/cloud_inventory.py"
 BODY = b"quarterly report contents" * 10
 MD5 = hashlib.md5(BODY).hexdigest()
 
@@ -68,76 +68,6 @@ class CloudDedupTest(TempDirTest):
         by_path = {r["path"]: r["action"] for r in rows}
         self.assertEqual(by_path[str(self.home / "Docs/report.pdf")], "keep")
         self.assertEqual(by_path["gdrive-work:Reports/report.pdf"], "archive")
-
-    def test_local_apply_leaves_cloud_rows_alone(self):
-        r = self.run_py(APPLY, "--plan", self.run_dir / "duplicates.csv", "--archive-root", self.tmp / "ar", "--allow-internal")
-        self.assertIn("cloud-account file", r.stdout)
-        self.assertIn("would move: 0", r.stdout)
-
-    def fake_rclone(self, files):
-        return fake_rclone(self.tmp, files)
-
-    def test_cloud_apply_only_archives_when_keeper_is_in_the_same_account(self):
-        env = self.fake_rclone({})
-        r = self.run_py(CLOUD_APPLY, "--plan", self.run_dir / "duplicates.csv", "--out", self.tmp, "--apply", env=env)
-        self.assertIn("keeper not in the same account", r.stdout)
-        self.assertFalse((self.tmp / "fake/moves").exists())
-
-    def test_cloud_apply_moves_server_side_after_recheck_and_writes_undo(self):
-        plan = self.tmp / "plan.csv"
-        with open(plan, "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["group", "sha256", "size", "action", "surface", "path", "hashes"])
-            w.writerow([1, f"md5:{MD5}", 10, "keep", "gdrive-work", "gdrive-work:Reports/report.pdf", f"md5:{MD5}"])
-            w.writerow([1, f"md5:{MD5}", 10, "archive", "gdrive-work", "gdrive-work:Old/report (1).pdf", f"md5:{MD5}"])
-            w.writerow([2, "md5:y", 10, "keep", "gdrive-work", "gdrive-work:A/x.pdf", "md5:y"])
-            w.writerow([2, "md5:y", 10, "archive", "gdrive-work", "gdrive-work:B/x.pdf", "md5:y"])  # changed since scan
-        env = self.fake_rclone({"gdrive-work:Old/report (1).pdf": [{"Path": "report (1).pdf", "Hashes": {"md5": MD5}}],
-                                "gdrive-work:Reports/report.pdf": [{"Path": "report.pdf", "Hashes": {"md5": MD5}}],
-                                "gdrive-work:B/x.pdf": [{"Path": "x.pdf", "Hashes": {"md5": "different"}}],
-                                "gdrive-work:A/x.pdf": [{"Path": "x.pdf", "Hashes": {"md5": "y"}}]})
-        r = self.run_py(CLOUD_APPLY, "--plan", plan, "--out", self.tmp, "--apply", env=env)
-        moves = (self.tmp / "fake/moves").read_text().splitlines()
-        self.assertEqual(len(moves), 1)
-        self.assertTrue(moves[0].startswith("gdrive-work:Old/report (1).pdf -> gdrive-work:_Dedup-Archive/"))
-        self.assertIn("changed since scan", r.stdout)
-        (restore,) = self.tmp.glob("cloud-dedup-*/restore.sh")
-        self.assertIn("rclone moveto", restore.read_text())
-        subprocess.run(["bash", "-n", str(restore)], check=True)
-
-
-class CloudApplyKeeperTest(TempDirTest):
-    def test_duplicate_is_not_archived_when_the_keeper_changed(self):
-        plan = self.tmp / "plan.csv"
-        with open(plan, "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["group", "sha256", "size", "action", "surface", "path", "hashes"])
-            w.writerow([1, "md5:m", 10, "keep", "gdrive-work", "gdrive-work:K/a.pdf", "md5:m"])
-            w.writerow([1, "md5:m", 10, "archive", "gdrive-work", "gdrive-work:D/a.pdf", "md5:m"])
-        env = fake_rclone(self.tmp, {"gdrive-work:D/a.pdf": [{"Path": "a.pdf", "Hashes": {"md5": "m"}}],
-                                "gdrive-work:K/a.pdf": [{"Path": "a.pdf", "Hashes": {"md5": "edited"}}]})
-        r = self.run_py(CLOUD_APPLY, "--plan", plan, "--out", self.tmp, "--apply", env=env)
-        self.assertIn("keeper missing or changed since scan", r.stdout)
-        self.assertFalse((self.tmp / "fake/moves").exists())
-
-
-    def test_duplicate_is_not_archived_when_the_local_keeper_was_edited(self):
-        keeper = self.tmp / "keep.pdf"
-        keeper.write_bytes(BODY)
-        plan = self.tmp / "plan.csv"
-        with open(plan, "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["group", "sha256", "size", "action", "surface", "path", "hashes"])
-            w.writerow([1, "x", len(BODY), "keep", "mac-local", str(keeper), f"md5:{MD5}"])
-            w.writerow([1, "x", len(BODY), "archive", "gdrive-work", "gdrive-work:D/a.pdf", f"md5:{MD5}"])
-        env = fake_rclone(self.tmp, {"gdrive-work:D/a.pdf": [{"Path": "a.pdf", "Hashes": {"md5": MD5}}]})
-        keeper.write_bytes(BODY + b"edited")
-        r = self.run_py(CLOUD_APPLY, "--plan", plan, "--out", self.tmp, "--apply", "--allow-cross-surface", env=env)
-        self.assertIn("keeper missing or changed since scan", r.stdout)
-        self.assertFalse((self.tmp / "fake/moves").exists())
-        keeper.write_bytes(BODY)
-        self.run_py(CLOUD_APPLY, "--plan", plan, "--out", self.tmp, "--apply", "--allow-cross-surface", env=env)
-        self.assertEqual(len((self.tmp / "fake/moves").read_text().splitlines()), 1)
 
 
 class InventoryFilesTest(TempDirTest):

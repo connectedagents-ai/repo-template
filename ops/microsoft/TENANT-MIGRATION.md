@@ -65,6 +65,5 @@ to SharePoint via rclone: In Progress), POW-153 (SharePoint bookkeeping sites), 
 5. **Retire the source** only after step 4 checks clean: make it read-only for 30 days, then follow
    `ops/domains/DOMAIN-CONSOLIDATION.md` (M365 domain removal order) for netzerolending.io. The personal Microsoft account
    can simply stay as a read-only archive.
-6. **Dedup inside the kept tenant** (OneWish Labs SharePoint: the ~10 copies of the Tesla letter, GOLDEN-PACKET.md in 7 places,
-   "(Selective Sync Conflict)" folders): `python3 ops/dedup/cloud_apply.py --plan <run>/duplicates.csv` (dry run) → approve →
-   `--apply`. Duplicates move into that site's own `_Dedup-Archive/`, with an undo script; nothing is deleted.
+6. **Report duplicates in the retained tenant** using the [dedup inventory](../dedup/README.md).
+   Review the report with the owner. Archive and restore are handled in restricted operations.

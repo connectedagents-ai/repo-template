@@ -187,10 +187,8 @@ def main():
         lines.append(f"| {s} | {len(sr)} | {sum(not r['local'] for r in sr)} | {sum(r['legal'] for r in sr)} | {human(reclaim[s])} |")
     lines += ["", f"**Total reclaimable:** {human(sum(reclaim.values()))}", "",
               "Review `duplicates.csv` (action=archive rows), `near-duplicates.csv` (manual review), `cloud-probable.csv` (verify).",
-              "Legal-flagged groups are marked `flag-legal` and will not be moved.", "",
-              "Apply (after approval): `python3 ops/dedup/dedup_apply.py --plan <dir>/duplicates.csv --archive-root /Volumes/<SSD>/Dedup-Archive --apply`",
-              "Duplicates inside one cloud account (Google Drive, pCloud): `python3 ops/dedup/cloud_apply.py --plan <dir>/duplicates.csv` "
-              "(moves them into that account's own `_Dedup-Archive` folder; nothing is downloaded or deleted)"]
+              "Legal-flagged groups are marked `flag-legal`. Archive labels are recommendations only.",
+              "These reports are for review. File changes and restores are handled in restricted operations."]
     (a.indir / "PLAN.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines[:3] + [f"  reclaimable: {human(sum(reclaim.values()))} → {a.indir / 'PLAN.md'}"]))
 

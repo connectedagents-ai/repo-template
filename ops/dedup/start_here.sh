@@ -88,12 +88,6 @@ cat "$RUN/PLAN.md"
 open "$RUN" 2>/dev/null || true
 ok "Opened the report folder in Finder: $RUN"
 
-say "5/5 Preview of what WOULD be archived (still nothing moves)"
-python3 "$HERE/dedup_apply.py" --plan "$RUN/duplicates.csv" --archive-root "$SSD/Dedup-Archive" | tail -15
-[ -n "$CLOUD_REMOTES" ] && { echo; echo "  Inside your cloud accounts:"; python3 "$HERE/cloud_apply.py" --plan "$RUN/duplicates.csv" | tail -8; }
-
-say "Done. Nothing was moved."
-echo "  Next: paste the PLAN.md summary above into Claude and decide together."
-echo "  Only when you approve, the real run is:"
-echo "    python3 \"$HERE/dedup_apply.py\" --plan \"$RUN/duplicates.csv\" --archive-root \"$SSD/Dedup-Archive\" --apply"
-echo "  (it keeps an undo script; legal-flagged and iCloud files are never moved automatically)"
+say "5/5 Review the duplicate reports"
+printf '  Exact duplicates: %s\n  Near duplicates: %s\n  Probable cloud duplicates: %s\n' \
+  "$RUN/duplicates.csv" "$RUN/near-duplicates.csv" "$RUN/cloud-probable.csv"
