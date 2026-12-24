@@ -39,7 +39,7 @@ The Chairman does not do domain work. It orchestrates the sub-agents that do.
 
 | Action | Chairman default | Requires Principal approval |
 |---|---|---|
-| Read a Google Drive file | Allow | No |
+| Read an explicitly approved, non-sensitive Google Drive file | Allow | Yes for client, case, financial-sensitive, or privileged data |
 | Read a GitHub repo (Principal-owned) | Allow | No |
 | Read an LLM's memory export the Principal has produced | Allow | No |
 | Write to a workspace file (this sandbox) | Allow | No |
