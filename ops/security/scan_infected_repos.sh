@@ -26,6 +26,11 @@ api() {
   return 1
 }
 REPO_LIMIT=100000
+if printf "" | base64 -d >/dev/null 2>&1; then
+  decode_flag=-d
+else
+  decode_flag=-D
+fi
 
 report() { echo "$1" | tee -a "$OUT"; }
 
@@ -52,7 +57,11 @@ for owner in "$@"; do
         [ -n "$f" ] || continue
         enc="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$f")"
         if content="$(api "repos/${owner}/${r}/contents/.github/workflows/${enc}" '.content' -X GET -f ref="$b")"; then
-          printf '%s' "$content" | base64 -d 2>/dev/null | grep -qE "$IOC_PATTERN" && bad="$bad $f"
+          if decoded="$(printf '%s' "$content" | base64 "$decode_flag" 2>/dev/null)"; then
+            grep -qE "$IOC_PATTERN" <<< "$decoded" && bad="$bad $f"
+          else
+            wf_failed="${wf_failed:+$wf_failed, }$f"
+          fi
         else
           wf_failed="${wf_failed:+$wf_failed, }$f"
         fi
@@ -72,4 +81,4 @@ for owner in "$@"; do
 done
 report "scan finished: $found infected branch(es), $unreachable unreachable"
 if command -v pbcopy >/dev/null; then pbcopy < "$OUT" && echo "(copied to clipboard: paste it into Claude)"; fi
-exit 0
+exit "$((unreachable > 0))"

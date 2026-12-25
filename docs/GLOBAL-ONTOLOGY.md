@@ -15,37 +15,18 @@ that people, agents and scripts all use.
 | **Tags + metadata schema** | Required fields and allowed values (`type`, `domain`, `entity`, `project`, `status`, `sensitivity`, `owner`, `source`) | `docs/NAMING-CONVENTIONS.md` §3, SharePoint `ONTOLOGY.md` (`#entity/person` tag style) |
 | **Rules as code** | The regexes scripts use to classify, flag and validate | legal/sensitivity pattern (`ops/dedup/dedup_scan.py`), duplicate-name noise (`dedup_merge.py`), secret names (`ingest_library.py`, `find_plaintext_keys.py`), platform/tenant patterns (`discover_accounts.py`) |
 
-Domain models (legal matters such as Mullins, tax, CRM, voice agents) are **namespaced extensions** of the global model
+Domain models (legal matters, tax, CRM, voice agents) are **namespaced extensions** of the global model
 (`legal:`, `tax:`, `crm:`, `voice:`), not separate rival ontologies.
 
-## What exists today (found 2026-09-24; not yet read in full)
-- **SharePoint (OneWish Labs):** ~2,100 hits for "ontology". Candidates: `DEVOPS/Shared Documents/master-ontology-taxonomy.md` (Foundry-style,
-  canonicalId issuance), `…/FEDERATED_ONTOLOGY.md` (self-marked `NONCANONICAL_LOCAL_PROPOSAL`), `OneWishLabs/DevopsFilesInbox/…/ONTOLOGY.md` (tag
-  dictionary), `CentralFileCloud/…/docs/modules/ontology.md` (naming + schema, from Notion; 2 copies), `PowerConnection/Shared Documents/ontology_terms.json`
-  and `METHOD_Fuzzy_Ontology_Matching.md`, `IncomeTax/…/TAX_ONTOLOGY_AND_HIERARCHY.md`. Mac-generated indexes `DEV-ONTOLOGY-INDEX.md` (4 copies across
-  DEVOPS, CONNECTEDENERGYPARENT, Media library) point at run logs in `~/Developer/chairman-life-os/run-logs/dev-ontology/` on the Mac, and
-  `DEV-ONTOLOGY-AGENTIC-SYSTEM.md` describes an "ontology orchestrator" agent. `zero-crm_schema_and_ontology…md` and
-  `zero-talian_contact_ontology…md` also sit in a **bank-statements tax library** (misfiled).
-- **Google Drive:** `ontology_v1.yaml` (the only versioned, machine-readable spec found, with validation rules), `ONTOLOGY_FOUNDATION.md`,
-  `POWER_CONNECTION_MASTER_TAXONOMY.md`, `CONSTITUTION_ONTOLOGY_VOICE.md` (+`__dup`), `PRD_AGREEMENT_FORMS_ONTOLOGY_OS.md` (+`__dup`), `ontology.py`,
-  7 × `generate_ontology_graph_*.json`, `cenergy-ontology-manifesto.pdf`, `brand-element-taxonomy.md`, `WHY USE NAMING CONVENTIONS 1.md`,
-  Mullins `ontology_nodes/edges` sheets (×4, legal: privileged), folders `AsIs_Ontology` (×2), `04_Ontology_Matching`,
-  `…talians_master_ontology_and_taxonomy_framework`.
-- **Notion:** wikis "LEXVAULT-Ontology", "CRM Ontology / Schema / Syntax / Taxonomy", "Master Guide: Naming Conventions" (cited by the SharePoint copies).
-- **Linear:** POW-136 (Microsoft Graph global ontology design), POW-161 (Master Ontology: cross-domain entity & relationship model),
-  POW-239 (canonical folder structure, local + SharePoint), project P-POW-53 (Linear governance & structured output standard).
-- **This repo:** `docs/NAMING-CONVENTIONS.md` and the regex rules listed in the table above.
-- **Not checked:** Cursor workspaces and other GitHub orgs/repos (not reachable from here); the Mac run logs. `bash ops/start.sh` → 4 lists the Mac side.
+## Source inventory
+
+Inventory existing schemas, registries, and classification rules in their authorized source systems. Keep the populated inventory
+in the restricted project workspace. Matter-specific names, source paths, tenant locations, and account identifiers belong in
+restricted configuration. Use generic names in shared examples.
 
 ## Process (each step produces a reviewable file; nothing is renamed or moved until step 6)
-1. **Collect.** First **screen in place**, before anything is downloaded: go through the candidate list in the tenant or
-   drive where each file lives and mark every privileged or client-confidential source (e.g. the Mullins `ontology_nodes/edges`
-   sheets, anything in a legal or case folder). For those, record **only the name, location and a one-line description**;
-   never download them. They stay in the litigation store and are referenced by name only. Then download the remaining,
-   non-privileged candidates (plus Notion wikis and the Mac run logs) into one folder and file it into the
-   **private raw store** (not a git repo): `python3 ops/ai-library/ingest_library.py --source ontology --account <label> <folder>`
-   (dry run), then the same with `--apply`. It dedups copies and records where each came from. After review in step 2, only the
-   reviewed, non-sensitive ontology material is committed to `agent-central-config/ontology/`.
+1. **Collect.** Screen sources in place. Keep privileged sources, including their names and locations, in restricted storage.
+   Collect non-sensitive sources into the authorized private intake and review them before using them in a shared specification.
 2. **Compare.** One table: every source × the six chapters above: what each defines, where they agree, where they conflict.
    Recommended base: `ontology_v1.yaml` (versioned, machine-readable, has validation rules), with naming from `NAMING-CONVENTIONS.md`
    and topology from `CLOUD-ARCHITECTURE.md`. Decide each conflict once, and record the decision.

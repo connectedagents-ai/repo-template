@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dedup_scan import DEFAULT_LEGAL  # noqa: E402
 
 DRIVE_FLAGS = ["--drive-skip-gdocs", "--drive-skip-shortcuts"]
-ARCHIVE_DIRS = ("_Dedup-Archive", "Dedup-Archive")  # earlier cloud_apply runs: never re-plan them
+ARCHIVE_DIRS = ("_Dedup-Archive", "Dedup-Archive")  # Skip existing archive folders
 
 
 def in_archive(path):

@@ -1,0 +1,36 @@
+# Public schema example. Keep the populated decision register in restricted configuration.
+version: 0.1
+recorded_by: OPEN
+date: OPEN
+
+devices: []
+repos:
+  github_orgs: []
+drives:
+  google_drive:
+    account: OPEN
+    roots:
+      financial_master: OPEN
+      legal_matters: OPEN
+      intake: OPEN
+  onedrive_sharepoint: OPEN
+  dropbox: OPEN
+system_of_record:
+  files_and_evidence: OPEN
+  structured_registers: OPEN
+  plan_and_requirements: OPEN
+cloud_accounts: OPEN
+llm_accounts:
+  platforms: []
+  credential_handoff: approved secret manager or native export
+retention:
+  rule: follow the approved retention policy
+approvers:
+  default: OPEN
+  litigation_scope: designated licensed counsel
+  tax_scope: designated tax reviewer
+  backup_approver: OPEN
+escalation_channel: OPEN
+standing_rules:
+  - Keep matter evidence and work product in the restricted matter workspace.
+  - Use sanitized status for shared handoffs.

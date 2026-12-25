@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from quickxorhash import QuickXorHash  # noqa: E402  (OneDrive / SharePoint checksum)
 
-NOISE = re.compile(r"(\s*\(\d+\)|[ _-]*copy( \d+)?|[ _-]*v\d+|[ _-]*final|[ _-]*\d{4}[-_.]?\d{2}[-_.]?\d{2}(t\d+z?)?|[ _-]*\d{6,})$", re.I)
+NOISE = re.compile(r"(\s*\(\d+\)|\s\d{1,2}|[ _-]*copy([ _-]?\d+)?|[ _-]*v\d+|[ _-]*final|[ _-]*\d{4}[-_.]?\d{2}[-_.]?\d{2}(t\d+z?)?|[ _-]*\d{6,})$", re.I)
 
 
 HASHERS = {"sha256": hashlib.sha256, "sha1": hashlib.sha1, "md5": hashlib.md5, "quickxor": QuickXorHash}
@@ -52,6 +52,12 @@ def find(parent, i):
         parent[i] = parent[parent[i]]
         i = parent[i]
     return i
+
+
+def numbered_copy(path):
+    """True for "Report (1).pdf", "Report 2.pdf", "Report copy.pdf", "Report-copy-3.pdf"."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    return bool(re.search(r"(\s*\(\d+\)|[ _-]copy([ _-]?\d+)?|\s\d{1,2})$", stem, re.I))
 
 
 def norm_name(path):
@@ -133,7 +139,8 @@ def main():
         w = csv.writer(f)
         w.writerow(["group", "sha256", "size", "action", "surface", "path", "hashes"])
         for gi, (h, g) in enumerate(sorted(groups.items(), key=lambda kv: -kv[1][0]["size"] * len(kv[1])), 1):
-            g.sort(key=lambda r: (rank.get(r["surface"], len(rank)), len(r["path"]), r["mtime"]))
+            # keep the clean name: "Report.pdf" over "Report (1).pdf" / "Report copy.pdf", then the shortest path
+            g.sort(key=lambda r: (rank.get(r["surface"], len(rank)), numbered_copy(r["path"]), len(r["path"]), r["mtime"]))
             keeper = g[0]
             legal = any(r["legal"] for r in g)
             for r in g:
@@ -180,10 +187,8 @@ def main():
         lines.append(f"| {s} | {len(sr)} | {sum(not r['local'] for r in sr)} | {sum(r['legal'] for r in sr)} | {human(reclaim[s])} |")
     lines += ["", f"**Total reclaimable:** {human(sum(reclaim.values()))}", "",
               "Review `duplicates.csv` (action=archive rows), `near-duplicates.csv` (manual review), `cloud-probable.csv` (verify).",
-              "Legal-flagged groups are marked `flag-legal` and will not be moved.", "",
-              "Apply (after approval): `python3 ops/dedup/dedup_apply.py --plan <dir>/duplicates.csv --archive-root /Volumes/<SSD>/Dedup-Archive --apply`",
-              "Duplicates inside one cloud account (Google Drive, pCloud): `python3 ops/dedup/cloud_apply.py --plan <dir>/duplicates.csv` "
-              "(moves them into that account's own `_Dedup-Archive` folder; nothing is downloaded or deleted)"]
+              "Legal-flagged groups are marked `flag-legal`. Archive labels are recommendations only.",
+              "These reports are for review. File changes and restores are handled in restricted operations."]
     (a.indir / "PLAN.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines[:3] + [f"  reclaimable: {human(sum(reclaim.values()))} → {a.indir / 'PLAN.md'}"]))
 

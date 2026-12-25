@@ -1,0 +1,135 @@
+# Cowork task scripts: paste one at a time into Claude Cowork on your Mac
+
+Claude Cowork (in the Claude desktop app) works on your Mac with you watching. It uses the browser through **Claude in
+Chrome** (https://claude.ai/chrome) and Terminal commands. It stops and asks whenever something needs your approval, a
+login or a 2FA code. Paste the **ground rules** first, then one task at a time. Each task ends with a short report you can
+paste back into any Claude chat.
+
+## Option: Claude Code driving your own Edge and Chrome
+If you'd rather use Claude Code in Terminal (reachable from your phone) with Edge and Chrome, run once:
+```bash
+cd ~/Code/repo-template && git pull && bash ops/cowork/connect_browsers.sh
+```
+It opens Edge and Chrome in their own windows, connected to Claude Code. Sign in to GitHub and Google there once (the
+logins stay). Then start `claude remote-control` in the same folder and paste the ground rules and tasks below.
+
+## Ground rules (paste first, once per Cowork session)
+```
+You are working on my Mac with me watching. Rules for everything I ask today:
+- You may act for me without asking on everything in AGENTS.md §7 (previews, audits, tests, branches, PRs, archiving
+  with a restore script). Stop and ask before anything that deletes, revokes, pays, sends or publishes.
+- I type every password, 2FA code and passkey myself. When a login or approval appears, stop and tell me.
+- Never copy large data onto the Mac's internal disk. Backups and reports go on "/Volumes/Extreme SSD". If the SSD is not mounted, stop.
+- My code repo is ~/Code/repo-template. Read its AGENTS.md before running anything from it. Run `git pull` there first.
+- Take the fastest, lowest-token path: default to Terminal scripts (gh, git, CLIs, APIs), batched into one script where
+  possible. Use Chrome only for pages with no CLI or API (billing, some settings, OAuth approval).
+- Size each job: read-only → just do it; a simple one-off that isn't destructive, paid or outward-facing → one line
+  "do X to Y, OK?"; everything else → full checklist.
+- For full-checklist jobs, first show a pre-job checklist: goal, every page/command/file, the tools you need (check they are
+  installed and signed in: gh auth status, python3, node, the SSD), the steps that need me, and how to undo it. Wait for my OK.
+- After each task, give me a confirmation list: each checklist item done/failed/skipped with proof, and what's left for me.
+```
+
+## Start here: one paste into Claude Code (Local) or Cowork
+```
+Read ~/Code/repo-template/AGENTS.md (sections 5–7) and ~/Code/repo-template/ops/cowork/TASKS.md, and follow the ground
+rules in TASKS.md for this whole session. Then work through the tasks in order, starting with Task 0. Size each job per
+AGENTS.md §6, act on your own within §7, and ask me only where the rules say to. After each task, give me the
+confirmation list, then move straight on to the next task.
+```
+
+## Task 0: make this Mac agent-ready (5 min)
+```
+cd ~/Code/repo-template && git pull && bash ops/cowork/bootstrap_mac.sh
+Show me the checklist. Walk me through each NEEDS YOU line (I type logins myself). Then run it again with --apply and
+show me what it installed. Then: bash ops/cowork/connect_browsers.sh
+```
+
+## Task 1: verify the repository backup
+
+Use the [backup verification checklist](../github-consolidation/BACKUP-VERIFICATION.md).
+The organization-specific backup is handled in restricted operations. Continue only after every
+repository affected by the next step has a verified recovery point.
+
+## Task 2: review incident branches
+
+Use the branch inventory from the restricted incident workspace. Verify recovery points and review the scope with the owner before
+any branch changes. Keep organization-specific targets, incident evidence, and the disposition log in restricted operations.
+
+## Task 3: find how the attacker got in (read-only)
+```
+In Chrome, open these two pages and read every entry from 2026-05-18 between 13:00 and 13:45 UTC:
+1. https://github.com/settings/security-log?q=created%3A2026-05-18
+2. https://github.com/organizations/Connected-Energy-AI/settings/audit-log?q=created%3A2026-05-18
+   (if empty: "Switch settings context" at the top right → the "Connected Energy.AI" enterprise → Audit log, same search)
+For each event, write down: time, action, actor, and the token / OAuth app / programmatic access type and IP it shows.
+Tell me which app, token or SSH key pushed the changes. Don't revoke anything; just report.
+```
+
+## Task 4: review app access, keep what I use (no mass revoke)
+```
+Open https://github.com/settings/applications (Authorized OAuth Apps, about 154 apps). I want to KEEP my apps.
+Make me a table of every app: name, owner, last used, and flag it if:
+  - the owner is not the company's real GitHub account (for example "Microsoft-Corporation" owned by Microsoft-corp,
+    "Microsoft Events" owned by MicrsoftEvents1, "Qwen" owned by liuyhwangyh, "Zencoder" owned by forgoodaigithub), or
+  - it matches the app Task 3 found.
+Show me only the flagged ones and ask which to revoke. Revoke only the ones I name.
+Then do the same for https://github.com/settings/apps/authorizations and https://github.com/settings/installations.
+```
+
+## Task 5: validate workflow cleanup
+
+Review the authorized incident findings in restricted operations. Confirm the affected branch, the proposed workflow changes,
+and the recovery point before proceeding. Report the outcome in the restricted incident log.
+
+## Task 6: scan the rest (read-only)
+```
+cd ~/Code/repo-template && git pull && bash ops/security/scan_infected_repos.sh Connected-Energy-AI connectedagents-ai
+Show me the output. Any repo it lists that is not archived: tell me the file and branch.
+```
+
+## Task 7: report SSD duplicates
+
+Run `bash ops/dedup/ssd_dedup.sh "/Volumes/<ExternalSSD>"` to produce a report.
+Review `PLAN.md`, `duplicates.csv`, and `near-duplicates.csv` in the reported folder.
+File changes and restores are handled in restricted operations.
+
+## Task 8: finish the new org (needs my approval to pay)
+```
+1. Open https://github.com/organizations/powerconnectionai/settings/billing/plans and show me the Team plan price.
+   I click Upgrade and pay myself.
+2. Then run: cd ~/Code/repo-template && bash ops/github-setup/configure_github.sh --apply powerconnectionai
+   Show me every FAIL line.
+3. Open https://github.com/connectedagents-ai/repo-template/compare/main...claude/code-chairman-repo-org-ocoe3d and
+   create the pull request titled "chore: rules, ops tools and security scan". I review and merge it.
+```
+
+## Task 9: clean up the Mac and dev tools (preview first)
+```
+cd ~/Code/repo-template/ops
+1. bash mac-cleanup/audit_claude_files.sh  → summarize the report (~/claude-audit-*.md): biggest clutter, duplicate tool
+   installs, stray repos outside ~/Code.
+2. bash mac-cleanup/collect_ai_workspaces.sh  → show the preview, then --apply (copies only).
+3. bash mac-cleanup/archive_claude_files.sh  → show the preview, then --apply (moves to ~/Archive with restore.sh).
+4. Keep one install of each CLI (claude, codex, gh, node, python): list duplicates with `which -a <tool>` and propose
+   which to remove; remove only after my OK.
+```
+
+## Task 10: refactor code and templates (on branches, I merge)
+```
+Use the approved project rebuild blueprint and
+docs/GITHUB-BLUEPRINT.md. For the milestone I name, create a branch, make the change, run make lint and make test,
+and open a PR with the confirmation list in its description. One milestone per PR.
+```
+
+## Task 11: find financial records since 2022 for discovery (preview, then my OK)
+```
+Read ops/financial-discovery/find_financial_records.py (top comment). Check the Extreme SSD is mounted and the local
+terms file "/Volumes/Extreme SSD/financial-discovery/terms.txt" exists. Then run the preview across the Mac, the SSD,
+Google Drive (incl. shared drives) and iCloud:
+python3 ~/Code/repo-template/ops/financial-discovery/find_financial_records.py --since 2022 \
+  --terms "/Volumes/Extreme SSD/financial-discovery/terms.txt" --entities "/Volumes/Extreme SSD/financial-discovery/entities.txt" \
+  ~/Documents ~/Desktop ~/Downloads ~/Library/CloudStorage "$HOME/Library/Mobile Documents" "/Volumes/Extreme SSD"
+Show me summary.md and the 20 largest categories by count. Wait for my OK, then re-run the same command with --apply.
+Never move, rename or delete originals. Tell me where the collection and COPIED.tsv are.
+```

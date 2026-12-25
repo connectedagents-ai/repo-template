@@ -20,8 +20,10 @@ SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".next", "d
              ".Trash", ".Trashes", ".DocumentRevisions-V100", ".Spotlight-V100", ".fseventsd", ".TemporaryItems",
              "dedup-runs", "Dedup-Archive"}
 SKIP_SUFFIXES = (".app", ".photoslibrary", ".musiclibrary", ".tvlibrary", ".bundle", ".framework", ".xcarchive")
-DEFAULT_LEGAL = (r"tesla|connected[ _-]?solar|netzero|net[ _-]?zero|dorellyn|mullins|abad|vikta|blair|litigat|lawsuit|"
-                 r"court|legal|privileged|deposition|subpoena|discovery[ _-]?production|evidence|golden[ _-]?packet")
+DEFAULT_LEGAL = (r"litigat|lawsuit|court|legal|privileged|deposition|subpoena|"
+                 r"discovery[ _-]?production|evidence|work[ _-]?product|attorney[ _-]?client")
+if site_legal_pattern := os.environ.get("DEDUP_LEGAL_PATTERN"):
+    DEFAULT_LEGAL = f"(?:{DEFAULT_LEGAL})|(?:{site_legal_pattern})"
 
 
 def extension(name):
@@ -30,7 +32,7 @@ def extension(name):
 
 def keep_dir(dirpath, d, root_dev, skip_repos):
     full = os.path.join(dirpath, d)
-    return (d not in SKIP_DIRS and not d.endswith(SKIP_SUFFIXES)
+    return (d not in SKIP_DIRS and not d.startswith("dedup-report.") and not d.endswith(SKIP_SUFFIXES)
             and os.lstat(full).st_dev == root_dev  # stay on this volume
             and not (skip_repos and os.path.lexists(os.path.join(full, ".git"))))
 
@@ -62,8 +64,9 @@ def main():
     a = ap.parse_args()
     legal = re.compile(a.legal_pattern, re.I)
     exts = {e.lower().lstrip(".") for e in a.ext}
-    a.out.mkdir(parents=True, exist_ok=True)
-    out = a.out / f"inventory-{re.sub(r'[^A-Za-z0-9._-]', '_', a.surface)}.csv"
+    output_dir = a.out.expanduser().resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    out = output_dir / f"inventory-{re.sub(r'[^A-Za-z0-9._-]', '_', a.surface)}.csv"
     n = local = placeholders = flagged = errors = 0
     with open(out, "w", newline="") as f:
         w = csv.writer(f)
@@ -78,9 +81,11 @@ def main():
                 continue
             root_dev = os.stat(root).st_dev
             for dirpath, dirnames, filenames in os.walk(root, onerror=lambda e: None):  # does not follow symlinks
-                dirnames[:] = [d for d in dirnames if keep_dir(dirpath, d, root_dev, a.skip_repos)]
+                directory = Path(dirpath).resolve()
+                dirnames[:] = [d for d in dirnames if directory / d != output_dir
+                               and keep_dir(dirpath, d, root_dev, a.skip_repos)]
                 for name in filenames:
-                    if name == ".DS_Store" or (exts and extension(name) not in exts):
+                    if directory / name == out or name == ".DS_Store" or (exts and extension(name) not in exts):
                         continue
                     p = os.path.join(dirpath, name)
                     try:

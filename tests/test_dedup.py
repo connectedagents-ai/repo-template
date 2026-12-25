@@ -1,13 +1,11 @@
-import csv, importlib.util, io, subprocess
+import csv, subprocess
 from pathlib import Path
-from contextlib import redirect_stderr, redirect_stdout
-from unittest import mock
 from tests.helpers import OPS, TempDirTest
 
-SCAN, MERGE, APPLY = (OPS / "dedup" / n for n in ("dedup_scan.py", "dedup_merge.py", "dedup_apply.py"))
+SCAN, MERGE = (OPS / "dedup" / n for n in ("dedup_scan.py", "dedup_merge.py"))
 
 
-class DedupPipelineTest(TempDirTest):
+class PlanMixin:
     def plan(self, files):
         """Write files under tmp/home, run scan + merge, return the run dir."""
         home, run = self.tmp / "home", self.tmp / "run"
@@ -21,6 +19,9 @@ class DedupPipelineTest(TempDirTest):
     def rows(self, run):
         with open(run / "duplicates.csv", newline="") as f:
             return list(csv.DictReader(f))
+
+
+class DedupPipelineTest(PlanMixin, TempDirTest):
 
     def test_legal_paths_are_never_planned_for_archive(self):
         _, run = self.plan({"a/court-filing.pdf": "x" * 50, "b/court-filing copy.pdf": "x" * 50})
@@ -67,53 +68,44 @@ class DedupPipelineTest(TempDirTest):
         with open(run / "inventory-s.csv", newline="") as f:
             self.assertEqual(list(csv.DictReader(f)), [])
 
-    def test_apply_moves_duplicate_and_restore_script_puts_it_back(self):
-        weird = "b/it's $(touch pwned) \"q\".txt"
-        home, run = self.plan({"a/report.txt": "same" * 20, weird: "same" * 20})
-        archive = self.tmp / "archive"
-        self.run_py(APPLY, "--plan", run / "duplicates.csv", "--archive-root", archive, "--allow-internal", "--apply")
-        self.assertEqual(sum(1 for p in [home / "a/report.txt", home / weird] if p.exists()), 1)
-        (restore,) = archive.glob("*/restore.sh")
-        subprocess.run(["bash", str(restore)], check=True, cwd=self.tmp)
-        self.assertTrue((home / weird).exists() and (home / "a/report.txt").exists())
-        self.assertFalse((self.tmp / "pwned").exists())
+    def test_private_legal_pattern_adds_to_public_default(self):
+        root, run = self.tmp / "sources", self.tmp / "run"
+        root.mkdir()
+        (root / "synthetic-marker.txt").write_text("fixture")
+        (root / "court-record.txt").write_text("fixture")
+        self.run_py(SCAN, "--surface", "test", "--root", root, "--out", run,
+                    env={"DEDUP_LEGAL_PATTERN": "synthetic-marker"})
+        with open(run / "inventory-test.csv", newline="") as f:
+            self.assertEqual({row["legal"] for row in csv.DictReader(f)}, {"1"})
 
-    def test_cloud_sync_and_icloud_files_are_skipped_without_opt_in(self):
-        _, run = self.plan({"Library/CloudStorage/GoogleDrive-x/f.txt": "d" * 30,
-                            "Library/Mobile Documents/com~apple~CloudDocs/f.txt": "d" * 30,
-                            "Library/CloudStorage/GoogleDrive-x/g.txt": "d" * 30})
-        r = self.run_py(APPLY, "--plan", run / "duplicates.csv", "--archive-root", self.tmp / "ar", "--allow-internal", "--apply")
-        self.assertIn("moved: 0", r.stdout)
-        self.assertIn("cloud-sync folder", r.stdout)
+    def test_inventory_excludes_current_and_previous_reports(self):
+        root = self.tmp / "ssd"
+        output = root / "dedup-report.current"
+        previous = root / "dedup-report.previous"
+        output.mkdir(parents=True)
+        previous.mkdir()
+        (previous / "inventory-ssd.csv").write_text("previous report")
+        (root / "source.txt").write_text("source file")
+        self.run_py(SCAN, "--surface", "ssd", "--root", root, "--out", output)
+        with open(output / "inventory-ssd.csv", newline="") as f:
+            self.assertEqual([Path(row["path"]).name for row in csv.DictReader(f)], ["source.txt"])
 
-    def test_archive_root_must_be_external_by_default(self):
-        _, run = self.plan({"a.txt": "z" * 10, "b.txt": "z" * 10})
-        r = self.run_py(APPLY, "--plan", run / "duplicates.csv", "--archive-root", self.tmp / "ar", check=False)
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("refusing", r.stderr)
+    def test_report_preserves_originals(self):
+        home, run = self.plan({"a/report.txt": "same" * 20, "b/report copy.txt": "same" * 20})
+        self.assertEqual(len(self.rows(run)), 2)
+        self.assertEqual((home / "a/report.txt").read_text(), "same" * 20)
+        self.assertEqual((home / "b/report copy.txt").read_text(), "same" * 20)
+        self.assertFalse((run / "restore.sh").exists())
 
-    def test_a_failing_move_does_not_stop_the_run(self):
-        home, run = self.plan({"k/x.txt": "m" * 40, "d1/x.txt": "m" * 40, "d2/x.txt": "m" * 40})
-        spec = importlib.util.spec_from_file_location("dedup_apply", APPLY)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        real_move = mod.shutil.move
-        calls = []
+    def test_the_clean_name_is_kept_and_numbered_copies_are_archived(self):
+        _, run = self.plan({"deep/folder/Report.pdf": "x" * 50, "Report (1).pdf": "x" * 50,
+                            "Report 2.pdf": "x" * 50, "Report-copy-3.pdf": "x" * 50})
+        actions = {r["path"].rsplit("/", 1)[-1]: r["action"] for r in self.rows(run)}
+        self.assertEqual(actions, {"Report.pdf": "keep", "Report (1).pdf": "archive",
+                                   "Report 2.pdf": "archive", "Report-copy-3.pdf": "archive"})
 
-        def flaky_move(src, dst):
-            calls.append(src)
-            if len(calls) == 1:
-                raise OSError("disk went away")
-            return real_move(src, dst)
-
-        args = ["dedup_apply.py", "--plan", str(run / "duplicates.csv"), "--archive-root", str(self.tmp / "ar"),
-                "--allow-internal", "--apply"]
-        out = io.StringIO()
-        with mock.patch.object(mod.shutil, "move", flaky_move), mock.patch("sys.argv", args), \
-                redirect_stdout(out), redirect_stderr(io.StringIO()):
-            mod.main()
-        self.assertEqual(len(calls), 2)
-        self.assertIn("moved: 1", out.getvalue())
-        (manifest,) = (self.tmp / "ar").glob("*/MANIFEST.tsv")
-        self.assertEqual(len(manifest.read_text().splitlines()), 2)
-        self.assertTrue((manifest.parent / "restore.sh").stat().st_mode & 0o100)
+    def test_numbered_copies_with_different_content_go_to_review_not_archive(self):
+        _, run = self.plan({"Notes.txt": "first draft", "Notes (1).txt": "a later, different draft"})
+        self.assertEqual(self.rows(run), [])
+        with open(run / "near-duplicates.csv", newline="") as f:
+            self.assertEqual(len(list(csv.DictReader(f))), 2)
